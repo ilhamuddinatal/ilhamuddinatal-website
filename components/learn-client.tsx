@@ -122,7 +122,7 @@ export function CodeBlock({ code, title, locale }: { code: string; title: string
     }
   };
   return (
-    <div className="overflow-hidden rounded-2xl ring-1 ring-white/12">
+    <div className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl ring-1 ring-white/12">
       <div className="flex items-center justify-between bg-navy-800 px-4 py-2.5">
         <span className="flex items-center gap-2 text-sm font-bold text-soft">
           <span className="flex gap-1.5" aria-hidden>
@@ -141,7 +141,7 @@ export function CodeBlock({ code, title, locale }: { code: string; title: string
           {copied ? t.learn.copied : t.learn.copy}
         </button>
       </div>
-      <pre dir="ltr" className="overflow-x-auto bg-[#050d18] p-4 text-start text-[13px] leading-relaxed text-cyan-100 sm:text-sm">
+      <pre dir="ltr" className="max-w-full overflow-x-auto bg-[#050d18] p-4 text-start text-[13px] leading-relaxed text-cyan-100 sm:text-sm">
         <code>{code}</code>
       </pre>
     </div>
@@ -152,7 +152,7 @@ export function Exercise({ question, answer, locale }: { question: string; answe
   const t = getDict(locale);
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-2xl bg-accent/8 p-5 ring-1 ring-accent/30">
+    <div className="min-w-0 max-w-full break-words rounded-2xl bg-accent/8 p-5 ring-1 ring-accent/30">
       <p className="font-bold text-accent">{t.learn.exercise}</p>
       <p className="mt-2 leading-relaxed">{question}</p>
       <button
@@ -277,7 +277,7 @@ export function LessonNav({
 export function BodyText({ text }: { text: string }): ReactNode {
   const blocks = text.split(/\n\n+/);
   return (
-    <div className="space-y-4 leading-[1.9] text-white/90">
+    <div className="min-w-0 max-w-full space-y-4 break-words leading-[1.9] text-white/90">
       {blocks.map((block, i) => {
         const lines = block.split("\n").filter(Boolean);
         if (lines.every((l) => l.startsWith("- "))) {

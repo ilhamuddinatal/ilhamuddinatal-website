@@ -46,7 +46,7 @@ export default async function LessonPage({
   return (
     <main className="relative overflow-hidden pb-24 pt-28 sm:pt-32">
       <div className="bg-grid absolute inset-x-0 top-0 h-72" aria-hidden />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="relative mx-auto w-full min-w-0 max-w-6xl px-5 sm:px-8">
         <Reveal>
           <nav className="flex flex-wrap items-center gap-2 text-sm font-semibold text-soft" aria-label="Breadcrumb">
             <Link href={`/${locale}/learn`} className="hover:text-accent">{t.learn.heading}</Link>
@@ -57,7 +57,7 @@ export default async function LessonPage({
           </nav>
         </Reveal>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[300px_1fr]">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[300px_minmax(0,1fr)]">
           {/* Sidebar (desktop) */}
           <aside className="hidden lg:block">
             <div className="sticky top-24 space-y-5">
@@ -69,7 +69,7 @@ export default async function LessonPage({
             </div>
           </aside>
 
-          <article>
+          <article className="min-w-0 max-w-full">
             <Reveal>
               <p className="text-sm font-bold uppercase tracking-wider text-accent">
                 <span dir="ltr">{language.name}</span> • <span dir="ltr">{index + 1}/{language.lessons.length}</span>
@@ -83,7 +83,7 @@ export default async function LessonPage({
             </Reveal>
 
             {/* Mobile lesson nav */}
-            <details className="glass mt-6 rounded-2xl p-4 lg:hidden">
+            <details className="glass mt-6 max-w-full rounded-2xl p-4 lg:hidden">
               <summary className="cursor-pointer font-bold text-accent">{t.learn.lessonList}</summary>
               <div className="mt-3">
                 <LessonNav language={{ slug: language.slug, lessons: language.lessons.map((x) => ({ slug: x.slug, title: x.title })) }} locale={locale} current={lesson.slug} />
@@ -107,7 +107,7 @@ export default async function LessonPage({
               </h2>
               <pre
                 dir="auto"
-                className="whitespace-pre-wrap rounded-2xl bg-white/5 p-4 text-start text-sm leading-relaxed text-emerald-200 ring-1 ring-white/10"
+                className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-2xl bg-white/5 p-4 text-start text-sm leading-relaxed text-emerald-200 ring-1 ring-white/10"
               >
                 {lesson.output}
               </pre>
@@ -119,7 +119,7 @@ export default async function LessonPage({
               </div>
             </Reveal>
 
-            <nav className="mt-12 grid gap-3 sm:grid-cols-2" aria-label="Lesson navigation">
+            <nav className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2" aria-label="Lesson navigation">
               {previous ? (
                 <Link
                   href={`/${locale}/learn/${language.slug}/${previous.slug}`}

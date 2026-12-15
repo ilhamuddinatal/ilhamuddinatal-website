@@ -26,7 +26,7 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={className}
+      className={`min-w-0 max-w-full ${className ?? ""}`}
       initial={reduce ? false : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}

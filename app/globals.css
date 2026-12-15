@@ -141,3 +141,7 @@ body { overflow-x: clip; }
 .pulse-ring { animation: pulse-ring 2.4s ease-out infinite; }
 
 @keyframes timeline-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Mobile containment: long code/tables/media never widen the page */
+img, video, table { max-width: 100%; }
+pre { max-width: 100%; }

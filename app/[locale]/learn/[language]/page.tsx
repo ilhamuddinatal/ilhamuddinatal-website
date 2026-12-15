@@ -73,7 +73,7 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
           )}
         </Reveal>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <Reveal>
             <div className="glass rounded-3xl p-5 sm:p-7">
               <h2 className="mb-4 text-xl font-extrabold">{t.learn.lessonList}</h2>
