@@ -1,0 +1,138 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Award, Code2, Cpu, GraduationCap, Mail, Sparkles } from "lucide-react";
+import { getDict, isLocale, type Locale } from "@/lib/i18n";
+import { pageMeta } from "@/lib/seo";
+import { profile } from "@/lib/content";
+import { portraitDataUri } from "@/lib/portrait-data";
+import { Reveal, SectionTitle } from "@/components/ui";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return isLocale(locale) ? pageMeta(locale, "") : {};
+}
+
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: raw } = await params;
+  const locale = (isLocale(raw) ? raw : "en") as Locale;
+  const t = getDict(locale);
+  const rtl = locale === "ps";
+
+  return (
+    <main>
+      {/* Hero */}
+      <section className="relative overflow-hidden pb-24 pt-36 sm:pt-44">
+        <div className="bg-grid absolute inset-0" aria-hidden />
+        <div className="absolute -top-40 start-1/2 size-[34rem] -translate-x-1/2 rounded-full bg-accent/15 blur-3xl rtl:translate-x-1/2" aria-hidden />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.25fr_.75fr]">
+          <Reveal>
+            <p className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-4 py-1.5 text-sm font-semibold text-accent ring-1 ring-accent/40">
+              <Sparkles size={15} aria-hidden /> {t.home.badge}
+            </p>
+            <h1 className="mt-6 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl">
+              ILHAMUDDIN <span className="text-gradient">ATAL</span>
+            </h1>
+            <p className="mt-4 text-2xl font-bold text-accent sm:text-3xl">{t.title}</p>
+            <p className="mt-2 text-xl font-semibold text-white/90">“{t.slogan}”</p>
+            <p className="mt-5 max-w-xl leading-relaxed text-soft">{t.intro}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href={`/${locale}/projects`} className="glow inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-bold text-navy-950 transition hover:brightness-110">
+                {t.buttons.explore} <ArrowRight size={17} className={rtl ? "rotate-180" : ""} aria-hidden />
+              </Link>
+              <Link href={`/${locale}/about`} className="rounded-full px-6 py-3 font-bold ring-1 ring-white/25 transition hover:text-accent hover:ring-accent/60">
+                {t.buttons.about}
+              </Link>
+              <Link href={`/${locale}/contact`} className="rounded-full px-6 py-3 font-bold ring-1 ring-white/25 transition hover:text-accent hover:ring-accent/60">
+                {t.buttons.contact}
+              </Link>
+              {/* Download CV button appears only after a real CV is uploaded (profile.cvUrl). */}
+            </div>
+          </Reveal>
+          <Reveal delay={0.15} className="justify-self-center">
+            <div className="relative">
+              <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-accent/30 via-transparent to-accent/10 blur-2xl" aria-hidden />
+              <div className="glass glow relative overflow-hidden rounded-[2rem] p-3">
+                <Image src={portraitDataUri} alt={profile.name} width={720} height={960} priority unoptimized
+                  className="size-64 rounded-[1.6rem] object-cover object-top sm:size-72" />
+                <div className="px-3 py-4 text-center">
+                  <p className="font-extrabold tracking-wide">ILHAMUDDIN ATAL</p>
+                  <p className="text-sm text-accent">{t.title}</p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Featured projects — honest unpublished state */}
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+        <Reveal>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionTitle>{t.home.featuredProjects}</SectionTitle>
+            <Link href={`/${locale}/projects`} className="font-semibold text-accent hover:underline">{t.buttons.viewAll}</Link>
+          </div>
+          <div className="glass mt-8 rounded-3xl p-8 sm:p-10">
+            <p className="text-lg font-bold">{t.projects.soonTitle}</p>
+            <p className="mt-2 max-w-2xl leading-relaxed text-soft">{t.home.projectsSoon}</p>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* Skills + Education preview */}
+      <section className="mx-auto grid max-w-6xl gap-6 px-5 py-10 sm:px-8 lg:grid-cols-2">
+        <Reveal>
+          <div className="glass h-full rounded-3xl p-8">
+            <SectionTitle>{t.home.skillsPreview}</SectionTitle>
+            <p className="mt-3 text-soft">{t.home.skillsNote}</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {[{ icon: Code2, name: "Java", desc: t.skills.java }, { icon: Cpu, name: "C++", desc: t.skills.cpp }].map((s) => (
+                <div key={s.name} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+                  <s.icon className="text-accent" size={26} aria-hidden />
+                  <p className="mt-3 text-lg font-bold" dir="ltr">{s.name}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-soft">{s.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <div className="glass h-full rounded-3xl p-8">
+            <SectionTitle>{t.home.educationPreview}</SectionTitle>
+            <div className="mt-6 flex items-start gap-4">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent/15 text-accent ring-1 ring-accent/40">
+                <GraduationCap size={24} aria-hidden />
+              </span>
+              <div>
+                <p className="text-lg font-bold">{t.education.university}</p>
+                <p className="text-soft">{t.education.faculty}</p>
+                <p className="mt-1 font-semibold text-accent">{t.education.semester}</p>
+              </div>
+            </div>
+            <Link href={`/${locale}/certificates`} className="mt-8 inline-flex items-center gap-2 font-semibold text-accent hover:underline">
+              <Award size={17} aria-hidden /> {t.nav.certificates}
+            </Link>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* Contact CTA */}
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-navy-800 to-navy-900 p-10 ring-1 ring-accent/30 sm:p-14">
+            <div className="absolute -end-20 -top-20 size-64 rounded-full bg-accent/20 blur-3xl" aria-hidden />
+            <h2 className="relative text-3xl font-extrabold sm:text-4xl">{t.home.contactTitle}</h2>
+            <p className="relative mt-3 max-w-xl text-soft">{t.home.contactText}</p>
+            <div className="relative mt-8 flex flex-wrap gap-3">
+              <Link href={`/${locale}/contact`} className="glow rounded-full bg-accent px-6 py-3 font-bold text-navy-950 transition hover:brightness-110">
+                {t.buttons.contact}
+              </Link>
+              <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold ring-1 ring-white/25 transition hover:text-accent">
+                <Mail size={16} aria-hidden /> {t.buttons.emailMe}
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+    </main>
+  );
+}
