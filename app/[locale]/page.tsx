@@ -1,11 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Award, Code2, Cpu, GraduationCap, Mail, Sparkles } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Code2, Cpu, GraduationCap, Languages as LanguagesIcon, Mail, Sparkles } from "lucide-react";
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { profile } from "@/lib/content";
 import { portraitDataUri } from "@/lib/portrait-data";
+import { languages, totalLessons } from "@/lib/learn";
 import { Reveal, SectionTitle } from "@/components/ui";
+import { Counter, FloatChip, Marquee, ParticleField, TiltCard, TypingText } from "@/components/effects";
+import { LanguageCard } from "@/components/learn-client";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -17,61 +20,139 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const locale = (isLocale(raw) ? raw : "en") as Locale;
   const t = getDict(locale);
   const rtl = locale === "ps";
+  const featuredLanguages = languages.slice(0, 6);
 
   return (
     <main>
       {/* Hero */}
-      <section className="relative overflow-hidden pb-24 pt-36 sm:pt-44">
+      <section className="relative overflow-hidden pb-20 pt-32 sm:pt-44">
         <div className="bg-grid absolute inset-0" aria-hidden />
-        <div className="absolute -top-40 start-1/2 size-[34rem] -translate-x-1/2 rounded-full bg-accent/15 blur-3xl rtl:translate-x-1/2" aria-hidden />
+        <ParticleField className="pointer-events-none absolute inset-0 h-full w-full opacity-80" />
+        <div className="float-orb absolute -top-40 start-1/2 size-[34rem] -translate-x-1/2 rounded-full bg-accent/15 blur-3xl rtl:translate-x-1/2" aria-hidden />
+        <div className="float-orb-slow absolute -bottom-32 -start-24 size-80 rounded-full bg-sky-500/10 blur-3xl" aria-hidden />
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.25fr_.75fr]">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-4 py-1.5 text-sm font-semibold text-accent ring-1 ring-accent/40">
               <Sparkles size={15} aria-hidden /> {t.home.badge}
             </p>
-            <h1 className="mt-6 text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl">
+            <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.08] tracking-tight sm:text-7xl">
               ILHAMUDDIN <span className="text-gradient">ATAL</span>
             </h1>
-            <p className="mt-4 text-2xl font-bold text-accent sm:text-3xl">{t.title}</p>
+            <p className="mt-4 min-h-9 text-2xl font-bold text-accent sm:text-3xl" aria-label={t.title}>
+              <TypingText words={t.roles} />
+            </p>
             <p className="mt-2 text-xl font-semibold text-white/90">“{t.slogan}”</p>
             <p className="mt-5 max-w-xl leading-relaxed text-soft">{t.intro}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href={`/${locale}/projects`} className="glow inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-bold text-navy-950 transition hover:brightness-110">
-                {t.buttons.explore} <ArrowRight size={17} className={rtl ? "rotate-180" : ""} aria-hidden />
+              <Link href={`/${locale}/learn`} className="glow inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-bold text-navy-950 transition hover:brightness-110">
+                <BookOpen size={17} aria-hidden /> {t.learn.startLearning}
               </Link>
-              <Link href={`/${locale}/about`} className="rounded-full px-6 py-3 font-bold ring-1 ring-white/25 transition hover:text-accent hover:ring-accent/60">
-                {t.buttons.about}
+              <Link href={`/${locale}/projects`} className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold ring-1 ring-white/25 transition hover:text-accent hover:ring-accent/60">
+                {t.buttons.explore} <ArrowRight size={17} className={rtl ? "rotate-180" : ""} aria-hidden />
               </Link>
               <Link href={`/${locale}/contact`} className="rounded-full px-6 py-3 font-bold ring-1 ring-white/25 transition hover:text-accent hover:ring-accent/60">
                 {t.buttons.contact}
               </Link>
               {/* Download CV button appears only after a real CV is uploaded (profile.cvUrl). */}
             </div>
+
+            <div className="mt-12 grid max-w-lg grid-cols-3 gap-3">
+              {[
+                { icon: LanguagesIcon, value: languages.length, label: t.learn.languages },
+                { icon: BookOpen, value: totalLessons, label: t.learn.totalLessons },
+                { icon: Code2, value: 2, label: t.home.skillsPreview },
+              ].map((s) => (
+                <div key={s.label} className="glass card-shine rounded-2xl p-4 text-center">
+                  <s.icon className="mx-auto text-accent" size={20} aria-hidden />
+                  <p className="mt-1.5 text-2xl font-extrabold">
+                    <Counter value={s.value} />
+                  </p>
+                  <p className="text-xs font-semibold text-soft">{s.label}</p>
+                </div>
+              ))}
+            </div>
           </Reveal>
+
           <Reveal delay={0.15} className="justify-self-center">
             <div className="relative">
               <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-accent/30 via-transparent to-accent/10 blur-2xl" aria-hidden />
-              <div className="glass glow relative overflow-hidden rounded-[2rem] p-3">
-                <Image src={portraitDataUri} alt={profile.name} width={720} height={960} priority unoptimized
-                  className="size-64 rounded-[1.6rem] object-cover object-top sm:size-72" />
-                <div className="px-3 py-4 text-center">
-                  <p className="font-extrabold tracking-wide">ILHAMUDDIN ATAL</p>
-                  <p className="text-sm text-accent">{t.title}</p>
+              <TiltCard>
+                <div className="glass glow relative overflow-hidden rounded-[2rem] p-3">
+                  <Image src={portraitDataUri} alt={profile.name} width={720} height={960} priority unoptimized
+                    className="size-64 rounded-[1.6rem] object-cover object-top sm:size-72" />
+                  <div className="px-3 py-4 text-center">
+                    <p className="font-extrabold tracking-wide">ILHAMUDDIN ATAL</p>
+                    <p className="text-sm text-accent">{t.title}</p>
+                  </div>
                 </div>
-              </div>
+              </TiltCard>
+              <FloatChip className="absolute -start-6 top-8 hidden sm:block" delay={0.4}>
+                <span className="glass flex items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-extrabold text-accent" dir="ltr">
+                  <Code2 size={16} aria-hidden /> Java
+                </span>
+              </FloatChip>
+              <FloatChip className="absolute -end-5 bottom-24 hidden sm:block" delay={1.4}>
+                <span className="glass flex items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-extrabold text-accent" dir="ltr">
+                  <Cpu size={16} aria-hidden /> C++
+                </span>
+              </FloatChip>
+              <FloatChip className="absolute -bottom-4 start-8 hidden sm:block" delay={2.2}>
+                <span className="glass flex items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-bold">
+                  <GraduationCap size={16} className="text-accent" aria-hidden /> {t.education.university}
+                </span>
+              </FloatChip>
             </div>
           </Reveal>
+        </div>
+
+        <div className="relative mt-16 flex justify-center" aria-hidden>
+          <span className="flex h-10 w-6 items-start justify-center rounded-full ring-2 ring-accent/50">
+            <span className="scroll-dot mt-2 size-1.5 rounded-full bg-accent" />
+          </span>
+        </div>
+      </section>
+
+      {/* Language marquee */}
+      <section className="border-y border-white/8 bg-navy-900/50 py-6">
+        <Marquee items={languages.map((l) => l.name)} />
+      </section>
+
+      {/* Learn featured */}
+      <section className="relative mx-auto max-w-6xl overflow-hidden px-5 py-16 sm:px-8">
+        <div className="float-orb-slow absolute -end-24 top-0 size-72 rounded-full bg-accent/10 blur-3xl" aria-hidden />
+        <Reveal>
+          <div className="relative flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wider text-accent">{t.learn.badge}</p>
+              <div className="mt-2">
+                <SectionTitle>{t.home.learnTitle}</SectionTitle>
+              </div>
+              <p className="mt-3 max-w-2xl leading-relaxed text-soft">{t.home.learnText}</p>
+            </div>
+            <Link href={`/${locale}/learn`} className="font-semibold text-accent hover:underline">
+              {t.learn.viewAll}
+            </Link>
+          </div>
+        </Reveal>
+        <div className="relative mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {featuredLanguages.map((language, i) => (
+            <Reveal key={language.slug} delay={i * 0.06}>
+              <TiltCard className="h-full">
+                <LanguageCard language={language} locale={locale} />
+              </TiltCard>
+            </Reveal>
+          ))}
         </div>
       </section>
 
       {/* Featured projects — honest unpublished state */}
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionTitle>{t.home.featuredProjects}</SectionTitle>
             <Link href={`/${locale}/projects`} className="font-semibold text-accent hover:underline">{t.buttons.viewAll}</Link>
           </div>
-          <div className="glass mt-8 rounded-3xl p-8 sm:p-10">
+          <div className="glass card-shine mt-8 rounded-3xl p-8 sm:p-10">
             <p className="text-lg font-bold">{t.projects.soonTitle}</p>
             <p className="mt-2 max-w-2xl leading-relaxed text-soft">{t.home.projectsSoon}</p>
           </div>
@@ -86,11 +167,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <p className="mt-3 text-soft">{t.home.skillsNote}</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {[{ icon: Code2, name: "Java", desc: t.skills.java }, { icon: Cpu, name: "C++", desc: t.skills.cpp }].map((s) => (
-                <div key={s.name} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
-                  <s.icon className="text-accent" size={26} aria-hidden />
-                  <p className="mt-3 text-lg font-bold" dir="ltr">{s.name}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-soft">{s.desc}</p>
-                </div>
+                <TiltCard key={s.name}>
+                  <div className="card-shine h-full rounded-2xl bg-white/5 p-5 ring-1 ring-white/10 transition hover:ring-accent/40">
+                    <s.icon className="text-accent" size={26} aria-hidden />
+                    <p className="mt-3 text-lg font-bold" dir="ltr">{s.name}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-soft">{s.desc}</p>
+                  </div>
+                </TiltCard>
               ))}
             </div>
           </div>
@@ -119,7 +202,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
         <Reveal>
           <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-navy-800 to-navy-900 p-10 ring-1 ring-accent/30 sm:p-14">
-            <div className="absolute -end-20 -top-20 size-64 rounded-full bg-accent/20 blur-3xl" aria-hidden />
+            <div className="float-orb absolute -end-20 -top-20 size-64 rounded-full bg-accent/20 blur-3xl" aria-hidden />
             <h2 className="relative text-3xl font-extrabold sm:text-4xl">{t.home.contactTitle}</h2>
             <p className="relative mt-3 max-w-xl text-soft">{t.home.contactText}</p>
             <div className="relative mt-8 flex flex-wrap gap-3">

@@ -32,6 +32,57 @@ body { background: #07111f; color: #fff; font-family: var(--font-sans); }
 }
 :focus-visible { outline: 2px solid #00d9ff; outline-offset: 3px; border-radius: 6px; }
 
+::selection { background: rgba(0,217,255,.85); color: #07111f; }
+::-webkit-scrollbar { width: 10px; height: 8px; }
+::-webkit-scrollbar-track { background: #0b1728; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#00d9ff, #0369a1); border-radius: 8px; }
+html { scrollbar-color: #0e7490 #0b1728; overflow-x: clip; }
+body { overflow-x: clip; }
+
+.nav-link { position: relative; }
+.nav-link::after {
+  content: ""; position: absolute; inset-inline: 14px; bottom: 2px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #00d9ff, #7dd3fc);
+  transform: scaleX(0); transform-origin: center; transition: transform .28s ease;
+}
+.nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+
+.typing-caret {
+  display: inline-block; width: 3px; height: .95em; margin-inline-start: 3px;
+  vertical-align: -0.12em; background: #00d9ff; border-radius: 2px;
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+.marquee-track { animation: marquee 34s linear infinite; }
+.marquee-mask:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+@keyframes float-orb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(24px, -28px) scale(1.08); }
+}
+.float-orb { animation: float-orb 9s ease-in-out infinite; }
+.float-orb-slow { animation: float-orb 14s ease-in-out infinite reverse; }
+
+@keyframes scroll-dot {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(14px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+.scroll-dot { animation: scroll-dot 1.9s ease-in-out infinite; }
+
+.card-shine { position: relative; overflow: hidden; }
+.card-shine::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(0,217,255,.14) 48%, transparent 62%);
+  transform: translateX(-120%); transition: transform .8s ease;
+}
+.card-shine:hover::before { transform: translateX(120%); }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

@@ -4,7 +4,9 @@ import "../globals.css";
 import { manrope, notoArabic } from "@/lib/fonts";
 import { dir, getDict, isLocale, locales, type Locale } from "@/lib/i18n";
 import { pageMeta, personJsonLd } from "@/lib/seo";
-import { Footer, Header } from "@/components/chrome";
+import { Footer, Header, MobileNav } from "@/components/chrome";
+import { BackToTop } from "@/components/effects";
+import { PageTransition } from "@/components/ui";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -32,8 +34,12 @@ export default async function LocaleLayout({
           {t.a11y.skip}
         </a>
         <Header locale={locale} />
-        <div id="content">{children}</div>
+        <div id="content" className="pb-20 lg:pb-0">
+          <PageTransition>{children}</PageTransition>
+        </div>
         <Footer locale={locale} />
+        <MobileNav locale={locale} />
+        <BackToTop label={locale === "ps" ? "سر ته لاړ شه" : "Back to top"} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       </body>
     </html>
