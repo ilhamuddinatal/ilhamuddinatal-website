@@ -123,3 +123,5 @@ service abacus.jasoncameron.dev (`hit/ilhamuddinatal-website/visits`);
 `GET /api/views` reads the total. If the service is unreachable the UI shows
 "—" rather than a fabricated number. Migrate this to Supabase analytics
 once Supabase is configured.
+
+<!-- Supabase connected 2026-12-15: admin panel active. -->
