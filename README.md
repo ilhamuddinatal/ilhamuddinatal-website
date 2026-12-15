@@ -114,3 +114,12 @@ lib/              i18n dictionary, seed content, Supabase clients, SEO, fonts
 supabase/schema.sql   tables + RLS + seed + storage policies
 public/portrait.jpg   owner portrait (150×150 source — replace with a larger photo when available)
 ```
+
+## Website views counter
+
+The public views counter (hero stats + footer) increments once per browser
+session via `POST /api/views`, which calls the free third-party counter
+service abacus.jasoncameron.dev (`hit/ilhamuddinatal-website/visits`);
+`GET /api/views` reads the total. If the service is unreachable the UI shows
+"—" rather than a fabricated number. Migrate this to Supabase analytics
+once Supabase is configured.

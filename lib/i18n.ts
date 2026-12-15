@@ -54,7 +54,7 @@ const en = {
     badge: "Web Developer • Alfalah University",
     featuredProjects: "Featured Projects",
     projectsSoon:
-      "My projects are currently in preparation. They will be published here only after their details, status, and screenshots are reviewed and approved.",
+      "My planned projects — ATAL SMART CAMPUS, ATAL PROPERTIES, and ATAL FINANCE — are in development. Planned modules and technology direction are shown honestly.",
     skillsPreview: "Skills",
     skillsNote: "Currently confirmed skills. This list grows as I learn and build.",
     educationPreview: "Education",
@@ -88,9 +88,9 @@ const en = {
   },
   projects: {
     heading: "Projects",
-    soonTitle: "Projects Coming Soon",
+    soonTitle: "Projects In Development",
     soon:
-      "My projects are in preparation and are not published yet. Each project will appear here only after I approve its description, completion status, screenshots, and public visibility.",
+      "My planned / in-development project visions: ATAL SMART CAMPUS, ATAL PROPERTIES, and ATAL FINANCE, with planned modules and technology direction.",
     status: "Status", technologies: "Technologies", features: "Features",
     liveDemo: "Live Demo", github: "GitHub",
   },
@@ -228,7 +228,7 @@ const ps: typeof en = {
     badge: "وېب ډیولپر • الفلاح پوهنتون",
     featuredProjects: "ځانګړې پروژې",
     projectsSoon:
-      "زما پروژې اوس مهال په چمتووالي کې دي. دلته به یوازې هغه وخت خپرې شي چې جزئیات، حالت او انځورونه یې وڅېړل شي او تصویب شي.",
+      "زما پلان شوې پروژې — ATAL SMART CAMPUS، ATAL PROPERTIES او ATAL FINANCE — په جوړېدو کې دي. پلان شوي ماډلونه او ټکنالوژي په رښتینې توګه ښودل شوي.",
     skillsPreview: "مهارتونه",
     skillsNote: "اوسني تایید شوي مهارتونه. دا لېست زما له زده کړې سره یو ځای وده کوي.",
     educationPreview: "زده کړې",
@@ -262,9 +262,9 @@ const ps: typeof en = {
   },
   projects: {
     heading: "پروژې",
-    soonTitle: "پروژې ژر راځي",
+    soonTitle: "پروژې په جوړېدو کې دي",
     soon:
-      "زما پروژې په چمتووالي کې دي او لا خپرې شوې نه دي. هره پروژه به دلته یوازې هغه وخت ښکاره شي چې زه یې تشریح، د بشپړېدو حالت، انځورونه او عامه ښکاره کېدل تصویب کړم.",
+      "زما پلان شوي / په جوړېدو کې پروژې: ATAL SMART CAMPUS، ATAL PROPERTIES او ATAL FINANCE، له پلان شویو ماډلونو او ټکنالوژۍ سره.",
     status: "حالت", technologies: "ټکنالوژۍ", features: "ځانګړتیاوې",
     liveDemo: "ژوندۍ بېلګه", github: "GitHub",
   },

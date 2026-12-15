@@ -3,10 +3,11 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { getDict, type Locale } from "@/lib/i18n";
-import { languages } from "@/lib/learn";
 import { EmptyState } from "@/components/ui";
 
-export function SiteSearch({ locale }: { locale: Locale }) {
+export interface SearchEntry { href: string; title: string; text: string }
+
+export function SiteSearch({ locale, learnIndex }: { locale: Locale; learnIndex: SearchEntry[] }) {
   const t = getDict(locale);
   const [q, setQ] = useState("");
   const index = useMemo(() => [
@@ -21,12 +22,8 @@ export function SiteSearch({ locale }: { locale: Locale }) {
     { href: "cv", title: t.cv.heading, text: t.cv.placeholder },
     { href: "contact", title: t.contact.heading, text: "ilhamuddinatal@gmail.com WhatsApp GitHub" },
     { href: "learn", title: t.learn.heading, text: t.learn.intro },
-    ...languages.map((l) => ({
-      href: `learn/${l.slug}`,
-      title: `${t.learn.heading}: ${l.name}`,
-      text: `${l.tagline[locale]} ${l.lessons.map((x) => x.title[locale]).join(" ")}`,
-    })),
-  ], [t, locale]);
+    ...learnIndex,
+  ], [t, learnIndex]);
   const results = q.trim()
     ? index.filter((x) => `${x.title} ${x.text}`.toLowerCase().includes(q.trim().toLowerCase()))
     : index;

@@ -3,12 +3,23 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BookOpen, Check, ChevronDown, Copy, Search } from "lucide-react";
 import { getDict, type Locale } from "@/lib/i18n";
-import type { Language, LearnCategory } from "@/lib/learn";
+import type { Bilingual, LearnCategory } from "@/lib/learn";
+
+/** Lightweight summaries so lesson bodies never ship to the client. */
+export interface LanguageSummary {
+  slug: string; name: string; tagline: Bilingual; color: string;
+  category: LearnCategory; lessonCount: number;
+}
+export interface LessonNavData {
+  slug: string;
+  lessons: { slug: string; title: Bilingual }[];
+}
 import { Reveal } from "@/components/ui";
+import { ConfettiBurst } from "@/components/effects";
 
 const CATEGORIES: LearnCategory[] = ["web", "programming", "data", "mobile", "systems"];
 
-export function LanguageCard({ language, locale }: { language: Language; locale: Locale }) {
+export function LanguageCard({ language, locale }: { language: LanguageSummary; locale: Locale }) {
   const t = getDict(locale);
   return (
     <Link
@@ -32,13 +43,13 @@ export function LanguageCard({ language, locale }: { language: Language; locale:
       <p className="relative mt-1.5 min-h-10 text-sm leading-relaxed text-soft">{language.tagline[locale]}</p>
       <p className="relative mt-4 flex items-center gap-2 text-sm font-bold text-accent">
         <BookOpen size={15} aria-hidden />
-        <span dir="ltr">{language.lessons.length}</span> {t.learn.lessons}
+        <span dir="ltr">{language.lessonCount}</span> {t.learn.lessons}
       </p>
     </Link>
   );
 }
 
-export function LearnGrid({ languages, locale }: { languages: Language[]; locale: Locale }) {
+export function LearnGrid({ languages, locale }: { languages: LanguageSummary[]; locale: Locale }) {
   const t = getDict(locale);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<LearnCategory | "all">("all");
@@ -208,24 +219,31 @@ export function LessonProgress({ language, total, locale }: { language: string; 
 export function MarkDone({ language, lesson, locale }: { language: string; lesson: string; locale: Locale }) {
   const t = getDict(locale);
   const [done, toggle] = useProgress(language);
+  const [burst, setBurst] = useState(0);
   const isDone = done.includes(lesson);
   return (
-    <label className={`inline-flex cursor-pointer items-center gap-2.5 rounded-full px-4 py-2 text-sm font-bold ring-1 transition ${isDone ? "bg-green-400/15 text-green-300 ring-green-400/40" : "bg-white/5 text-soft ring-white/15 hover:text-accent"}`}>
-      <input
-        type="checkbox"
-        checked={isDone}
-        onChange={(e) => toggle(lesson, e.target.checked)}
-        className="size-4 accent-emerald-400"
-      />
-      {isDone ? t.learn.completed : t.learn.markDone}
-    </label>
+    <>
+      <ConfettiBurst fireKey={burst} />
+      <label className={`inline-flex cursor-pointer items-center gap-2.5 rounded-full px-4 py-2 text-sm font-bold ring-1 transition ${isDone ? "bg-green-400/15 text-green-300 ring-green-400/40" : "bg-white/5 text-soft ring-white/15 hover:text-accent"}`}>
+        <input
+          type="checkbox"
+          checked={isDone}
+          onChange={(e) => {
+            toggle(lesson, e.target.checked);
+            if (e.target.checked) setBurst(Date.now());
+          }}
+          className="size-4 accent-emerald-400"
+        />
+        {isDone ? t.learn.completed : t.learn.markDone}
+      </label>
+    </>
   );
 }
 
 export function LessonNav({
   language, locale, current,
 }: {
-  language: Language;
+  language: LessonNavData;
   locale: Locale;
   current?: string;
 }) {

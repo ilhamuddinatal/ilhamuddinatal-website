@@ -77,7 +77,7 @@ export default async function LanguagePage({ params }: { params: Promise<{ local
           <Reveal>
             <div className="glass rounded-3xl p-5 sm:p-7">
               <h2 className="mb-4 text-xl font-extrabold">{t.learn.lessonList}</h2>
-              <LessonNav language={lang} locale={locale} />
+              <LessonNav language={{ slug: lang.slug, lessons: lang.lessons.map((x) => ({ slug: x.slug, title: x.title })) }} locale={locale} />
             </div>
           </Reveal>
           <Reveal delay={0.1}>

@@ -63,7 +63,7 @@ export default async function LessonPage({
             <div className="sticky top-24 space-y-5">
               <div className="glass rounded-3xl p-4">
                 <p className="mb-3 px-2 text-lg font-extrabold" dir="ltr">{language.name}</p>
-                <LessonNav language={language} locale={locale} current={lesson.slug} />
+                <LessonNav language={{ slug: language.slug, lessons: language.lessons.map((x) => ({ slug: x.slug, title: x.title })) }} locale={locale} current={lesson.slug} />
               </div>
               <LessonProgress language={language.slug} total={language.lessons.length} locale={locale} />
             </div>
@@ -86,7 +86,7 @@ export default async function LessonPage({
             <details className="glass mt-6 rounded-2xl p-4 lg:hidden">
               <summary className="cursor-pointer font-bold text-accent">{t.learn.lessonList}</summary>
               <div className="mt-3">
-                <LessonNav language={language} locale={locale} current={lesson.slug} />
+                <LessonNav language={{ slug: language.slug, lessons: language.lessons.map((x) => ({ slug: x.slug, title: x.title })) }} locale={locale} current={lesson.slug} />
               </div>
             </details>
 

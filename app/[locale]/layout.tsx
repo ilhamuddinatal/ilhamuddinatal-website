@@ -5,7 +5,7 @@ import { manrope, notoArabic } from "@/lib/fonts";
 import { dir, getDict, isLocale, locales, type Locale } from "@/lib/i18n";
 import { pageMeta, personJsonLd } from "@/lib/seo";
 import { Footer, Header, MobileNav } from "@/components/chrome";
-import { BackToTop } from "@/components/effects";
+import { BackToTop, CursorGlow, Preloader } from "@/components/effects";
 import { PageTransition } from "@/components/ui";
 
 export function generateStaticParams() {
@@ -33,6 +33,8 @@ export default async function LocaleLayout({
         <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:font-bold focus:text-navy-950">
           {t.a11y.skip}
         </a>
+        <Preloader />
+        <CursorGlow />
         <Header locale={locale} />
         <div id="content" className="pb-20 lg:pb-0">
           <PageTransition>{children}</PageTransition>

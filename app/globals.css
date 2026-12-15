@@ -90,3 +90,54 @@ body { overflow-x: clip; }
     transition-duration: .01ms !important;
   }
 }
+
+/* v3: animated gradient text, preloader, spotlight, confetti, orbit */
+.text-gradient {
+  background-size: 220% 100%;
+  animation: gradient-slide 7s ease-in-out infinite alternate;
+}
+@keyframes gradient-slide {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+.preloader { animation: preloader-out .35s ease 1.05s forwards; cursor: pointer; }
+@keyframes preloader-out { to { opacity: 0; visibility: hidden; } }
+.preloader-logo { animation: preloader-pop .7s cubic-bezier(.2,1.5,.35,1) both; }
+@keyframes preloader-pop {
+  from { opacity: 0; transform: scale(.72) translateY(18px); letter-spacing: .5em; }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.preloader-bar { width: 0; animation: preloader-fill 1s ease forwards; }
+@keyframes preloader-fill { to { width: 100%; } }
+
+.spotlight-card { position: relative; }
+.spotlight-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(320px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(0,217,255,.13), transparent 65%);
+  opacity: 0; transition: opacity .3s ease;
+}
+.spotlight-card:hover::after { opacity: 1; }
+
+.confetti-piece {
+  opacity: 0;
+  animation: confetti-fly 1.15s cubic-bezier(.15,.8,.35,1) forwards;
+}
+@keyframes confetti-fly {
+  0% { opacity: 1; transform: translate(0,0) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--cx), calc(var(--cy) + 180px)) rotate(var(--cr)); }
+}
+
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@keyframes orbit-counter { to { transform: rotate(-360deg); } }
+.orbit-ring { animation: orbit-spin 26s linear infinite; }
+.orbit-ring > * { animation: orbit-counter 26s linear infinite; }
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(0,217,255,.45); }
+  70% { box-shadow: 0 0 0 14px rgba(0,217,255,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,217,255,0); }
+}
+.pulse-ring { animation: pulse-ring 2.4s ease-out infinite; }
+
+@keyframes timeline-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }

@@ -61,7 +61,7 @@ export default async function LearnPage({ params }: { params: Promise<{ locale: 
         </div>
 
         <div className="mt-12">
-          <LearnGrid languages={languages} locale={locale} />
+          <LearnGrid languages={languages.map((l) => ({ slug: l.slug, name: l.name, tagline: l.tagline, color: l.color, category: l.category, lessonCount: l.lessons.length }))} locale={locale} />
         </div>
       </div>
     </main>
