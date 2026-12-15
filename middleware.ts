@@ -5,6 +5,7 @@ export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (
     pathname.startsWith("/admin") || pathname.startsWith("/api") ||
+    pathname.startsWith("/app-icon") || pathname.startsWith("/manifest") ||
     pathname.includes(".") ||
     locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))
   ) return NextResponse.next();

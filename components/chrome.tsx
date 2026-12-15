@@ -7,6 +7,7 @@ import { getDict, type Locale } from "@/lib/i18n";
 import { profile } from "@/lib/content";
 import { ViewsCounter } from "@/components/effects";
 import { mission } from "@/lib/profile";
+import { InstallButton } from "@/components/pwa";
 
 const links = [
   ["", "home"], ["learn", "learn"], ["about", "about"], ["skills", "skills"], ["projects", "projects"],
@@ -100,6 +101,7 @@ export function Footer({ locale }: { locale: Locale }) {
           <p className="mt-2 text-soft">{t.footer.built}</p>
           <p className="mt-1 text-sm font-bold text-accent">{mission[locale]}</p>
           <div className="mt-4"><ViewsCounter locale={locale} /></div>
+          <div className="mt-4"><InstallButton locale={locale} /></div>
           <div className="mt-5 flex gap-2.5">
             <a href={`mailto:${profile.email}`} aria-label={t.contact.email} className="grid size-10 place-items-center rounded-full ring-1 ring-white/15 transition hover:text-accent hover:ring-accent/60"><Mail size={17} aria-hidden /></a>
             <a href={profile.whatsappUrl} target="_blank" rel="noreferrer" aria-label={t.contact.whatsapp} className="grid size-10 place-items-center rounded-full ring-1 ring-white/15 transition hover:text-accent hover:ring-accent/60"><MessageCircle size={17} aria-hidden /></a>

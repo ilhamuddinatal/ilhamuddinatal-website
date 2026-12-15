@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { manrope, notoArabic } from "@/lib/fonts";
@@ -7,6 +7,14 @@ import { pageMeta, personJsonLd } from "@/lib/seo";
 import { Footer, Header, MobileNav } from "@/components/chrome";
 import { BackToTop, CursorGlow, Preloader } from "@/components/effects";
 import { PageTransition } from "@/components/ui";
+import { InstallBanner, PwaSetup } from "@/components/pwa";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#07111F",
+};
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -41,6 +49,8 @@ export default async function LocaleLayout({
         </div>
         <Footer locale={locale} />
         <MobileNav locale={locale} />
+        <PwaSetup />
+        <InstallBanner locale={locale} />
         <BackToTop label={locale === "ps" ? "سر ته لاړ شه" : "Back to top"} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       </body>

@@ -22,6 +22,21 @@ export function pageMeta(locale: Locale, path: string, title?: string, descripti
     },
     twitter: { card: "summary", title: fullTitle, description: desc },
     robots: { index: true, follow: true },
+    manifest: "/manifest.webmanifest",
+    applicationName: "ATAL",
+    appleWebApp: {
+      capable: true,
+      title: "ATAL",
+      statusBarStyle: "black-translucent",
+    },
+    icons: {
+      icon: [
+        { url: "/app-icon/192", sizes: "192x192", type: "image/png" },
+        { url: "/app-icon/512", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/app-icon/180", sizes: "180x180", type: "image/png" }],
+    },
+    other: { "mobile-web-app-capable": "yes", "apple-mobile-web-app-capable": "yes" },
   };
 }
 
