@@ -4,6 +4,9 @@ import { pageMeta } from "@/lib/seo";
 import { PageShell, Reveal } from "@/components/ui";
 import { SpotlightCard } from "@/components/effects";
 import { bi, historicalMarks, presentations, profileTexts, subjects } from "@/lib/profile";
+import { getCmsEducation, pick } from "@/lib/cms";
+
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -15,6 +18,9 @@ export default async function Education({ params }: { params: Promise<{ locale: 
   const locale = (isLocale(raw) ? raw : "en") as Locale;
   const t = getDict(locale);
   const L = (v: { en: string; ps: string }) => bi(locale, v);
+  const cmsEducation = await getCmsEducation();
+  const mainEdu = cmsEducation[0];
+  const extraEdu = cmsEducation.slice(1);
 
   return (
     <PageShell title={t.education.heading}>
@@ -25,16 +31,42 @@ export default async function Education({ params }: { params: Promise<{ locale: 
               <GraduationCap size={21} aria-hidden />
             </span>
             <SpotlightCard className="glass rounded-3xl p-7">
-              <h2 className="text-2xl font-extrabold">{t.education.university}</h2>
-              <p className="mt-1.5 flex items-center gap-2 text-soft"><BookOpen size={16} aria-hidden />{t.education.faculty}</p>
+              <h2 className="text-2xl font-extrabold">{mainEdu ? pick(locale, mainEdu.institution_en, mainEdu.institution_ps) : t.education.university}</h2>
+              <p className="mt-1.5 flex items-center gap-2 text-soft"><BookOpen size={16} aria-hidden />{mainEdu ? pick(locale, mainEdu.field_en, mainEdu.field_ps) || t.education.faculty : t.education.faculty}</p>
               <p className="mt-3 inline-block rounded-full bg-accent/15 px-4 py-1.5 font-bold text-accent ring-1 ring-accent/40">
-                {t.education.semester}
+                {mainEdu?.semester || t.education.semester}
               </p>
               <p className="mt-4 leading-relaxed text-soft">{t.about.p2}</p>
             </SpotlightCard>
           </li>
         </ol>
       </Reveal>
+
+      {extraEdu.length > 0 && (
+        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          {extraEdu.map((e, i) => (
+            <Reveal key={e.id} delay={i * 0.07}>
+              <SpotlightCard className="glass h-full rounded-3xl p-7">
+                <h2 className="flex items-center gap-2 text-xl font-bold">
+                  <GraduationCap className="text-accent" size={22} aria-hidden />
+                  {pick(locale, e.institution_en, e.institution_ps)}
+                </h2>
+                {pick(locale, e.field_en, e.field_ps) ? (
+                  <p className="mt-2 flex items-center gap-2 text-soft">
+                    <BookOpen size={16} aria-hidden />{pick(locale, e.field_en, e.field_ps)}
+                  </p>
+                ) : null}
+                {e.semester ? (
+                  <p className="mt-3 inline-block rounded-full bg-accent/15 px-4 py-1.5 font-bold text-accent ring-1 ring-accent/40">{e.semester}</p>
+                ) : null}
+                {(e.start_date || e.end_date) ? (
+                  <p className="mt-3 text-sm text-soft" dir="ltr">{e.start_date ?? ""}{e.end_date ? ` — ${e.end_date}` : ""}</p>
+                ) : null}
+              </SpotlightCard>
+            </Reveal>
+          ))}
+        </div>
+      )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Reveal>

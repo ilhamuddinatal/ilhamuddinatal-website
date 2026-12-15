@@ -8,6 +8,9 @@ import {
   ambition, bi, brands, identity, javaRoadmap, mindset, mission, philosophy, philosophy2,
   profileTexts, roadmapAreas, ambitions,
 } from "@/lib/profile";
+import { getCmsProfile, pick } from "@/lib/cms";
+
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -19,9 +22,12 @@ export default async function About({ params }: { params: Promise<{ locale: stri
   const locale = (isLocale(raw) ? raw : "en") as Locale;
   const t = getDict(locale);
   const L = (v: { en: string; ps: string }) => bi(locale, v);
+  const cms = await getCmsProfile();
+  const aboutIntro = pick(locale, cms?.about_en, cms?.about_ps)
+    || pick(locale, cms?.intro_en, cms?.intro_ps) || t.about.p1;
 
   return (
-    <PageShell title={t.about.heading} intro={t.about.p1}>
+    <PageShell title={t.about.heading} intro={aboutIntro}>
       {/* Mission / philosophy banner */}
       <Reveal>
         <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-navy-800 to-navy-900 p-8 ring-1 ring-accent/35 sm:p-12">

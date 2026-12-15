@@ -4,6 +4,9 @@ import { pageMeta } from "@/lib/seo";
 import { PageShell, Reveal } from "@/components/ui";
 import { SpotlightCard, TiltCard } from "@/components/effects";
 import { bi, plannedProjects, profileTexts, type PlannedProject } from "@/lib/profile";
+import { getCmsProjects, pick } from "@/lib/cms";
+
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -71,11 +74,58 @@ export default async function Projects({ params }: { params: Promise<{ locale: s
   const locale = (isLocale(raw) ? raw : "en") as Locale;
   const t = getDict(locale);
   const L = (v: { en: string; ps: string }) => bi(locale, v);
+  // Only approved+published projects come back from Supabase (RLS).
+  const cmsProjects = await getCmsProjects();
+  const publishedSlugs = new Set(cmsProjects.map((p) => p.slug));
+  const planned = plannedProjects.filter((p) => !publishedSlugs.has(p.slug));
 
   return (
     <PageShell title={t.projects.heading} intro={L(profileTexts.plannedNote)}>
       <div className="space-y-8">
-        {plannedProjects.map((project, i) => {
+        {cmsProjects.map((project, i) => (
+          <Reveal key={project.id} delay={i * 0.05}>
+            <SpotlightCard className="glass overflow-hidden rounded-[2rem] p-7 sm:p-9">
+              {project.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={project.image_url} alt={project.title} className="mb-6 h-64 w-full rounded-2xl object-cover ring-1 ring-white/12" loading="lazy" />
+              ) : null}
+              <p className="inline-flex items-center gap-2 rounded-full bg-emerald-400/15 px-3.5 py-1 text-sm font-extrabold text-emerald-300 ring-1 ring-emerald-400/40">
+                {project.status.replace("_", " ")}
+              </p>
+              <h2 className="mt-4 text-2xl font-black tracking-wide sm:text-3xl" dir="ltr">{project.title}</h2>
+              {pick(locale, project.description_en, project.description_ps) ? (
+                <p className="mt-3 leading-relaxed text-soft">{pick(locale, project.description_en, project.description_ps)}</p>
+              ) : null}
+              {project.technologies.length > 0 && (
+                <div className="mt-5 flex flex-wrap gap-2" dir="ltr">
+                  {project.technologies.map((tech) => (
+                    <span key={tech} className="rounded-full bg-white/5 px-3 py-1 text-sm font-semibold ring-1 ring-white/12">{tech}</span>
+                  ))}
+                </div>
+              )}
+              {(locale === "ps" ? project.features_ps : project.features_en).length > 0 && (
+                <ul className="mt-5 list-disc space-y-1.5 ps-5 text-soft">
+                  {(locale === "ps" ? project.features_ps : project.features_en).map((f) => <li key={f}>{f}</li>)}
+                </ul>
+              )}
+              <div className="mt-6 flex flex-wrap gap-3">
+                {project.live_demo_url ? (
+                  <a href={project.live_demo_url} target="_blank" rel="noreferrer"
+                    className="glow inline-flex items-center gap-2 rounded-full bg-accent px-6 py-2.5 font-bold text-navy-950">
+                    {locale === "ps" ? "ژوندۍ بېلګه" : "Live demo"}
+                  </a>
+                ) : null}
+                {project.github_url ? (
+                  <a href={project.github_url} target="_blank" rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 font-bold ring-1 ring-white/25 hover:text-accent">
+                    GitHub
+                  </a>
+                ) : null}
+              </div>
+            </SpotlightCard>
+          </Reveal>
+        ))}
+        {planned.map((project, i) => {
           const Icon = icons[project.icon];
           return (
             <Reveal key={project.slug} delay={i * 0.05}>

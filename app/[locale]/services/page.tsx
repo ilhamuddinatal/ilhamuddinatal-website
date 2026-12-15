@@ -2,6 +2,9 @@ import { AppWindow, Globe, LayoutDashboard, MonitorSmartphone } from "lucide-rea
 import { getDict, isLocale, type Locale } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
 import { PageShell, Reveal } from "@/components/ui";
+import { getCmsServices, pick } from "@/lib/cms";
+
+export const revalidate = 60;
 
 const icons = [Globe, MonitorSmartphone, AppWindow, LayoutDashboard];
 
@@ -14,11 +17,18 @@ export default async function Services({ params }: { params: Promise<{ locale: s
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "en") as Locale;
   const t = getDict(locale);
+  const cmsServices = await getCmsServices();
+  const items = cmsServices.length > 0
+    ? cmsServices.map((s, i) => ({
+        name: pick(locale, s.name_en, s.name_ps),
+        desc: pick(locale, s.description_en, s.description_ps) || t.services.items[i]?.desc || "",
+      }))
+    : t.services.items;
   return (
     <PageShell title={t.services.heading} intro={t.services.intro}>
       <div className="grid gap-6 sm:grid-cols-2">
-        {t.services.items.map((s, i) => {
-          const Icon = icons[i];
+        {items.map((s, i) => {
+          const Icon = icons[i % icons.length];
           return (
             <Reveal key={s.name} delay={i * 0.07}>
               <article className="glass h-full rounded-3xl p-8 transition hover:ring-1 hover:ring-accent/50">

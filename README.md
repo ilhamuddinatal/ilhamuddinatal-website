@@ -34,9 +34,22 @@ npm run build
 npm run start
 ```
 
-Without Supabase env vars the public site works with confirmed seed content,
-the contact form honestly reports “not configured” (nothing is stored), and
-`/admin` shows a locked owner-setup state. No public registration exists.
+Without Supabase env vars the public site works with confirmed seed content
+and `/admin` shows a locked owner-setup state. No public registration exists.
+
+## Admin (fully editable)
+
+`/admin` is a full CMS for the owner account (verified against `admin_roles`;
+non-owners get access-denied, RLS enforces writes server-side): Profile/About
+(EN+PS), Skills, Projects (approval gate), Education, Certificates, Services,
+Blog, Categories, Messages (read/archive/delete), Media by URL, SEO/Language/
+Website settings (key-value), live Overview counts, views Analytics, Security.
+Public pages read published rows from Supabase via `lib/cms.ts` (ISR 60s) with
+graceful fallback to seed content. Contact form inserts into
+`contact_messages` via service role if set, else anon + public-insert policy.
+
+**Existing projects must run `supabase/fix-policies.sql` once** (contact-form
+insert policy + explicit Data API grants; idempotent).
 
 ## Content rules baked in
 

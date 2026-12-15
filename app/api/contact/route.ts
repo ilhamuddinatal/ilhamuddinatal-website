@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin, getSupabaseAnon } from "@/lib/supabase";
 import { profile } from "@/lib/content";
 
 // Simple in-memory rate limit (per instance). For production scale,
@@ -32,9 +32,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, code: "validation" }, { status: 422 });
   }
 
-  const supabase = getSupabaseAdmin();
+  // Prefer service role; otherwise the anon client + the public-insert RLS
+  // policy on contact_messages (see supabase/fix-policies.sql). Reading
+  // messages still requires the owner account.
+  const supabase = getSupabaseAdmin() ?? getSupabaseAnon();
   if (!supabase) {
-    // Honest dev fallback: nothing is stored until Supabase env vars exist.
     return NextResponse.json({ ok: false, code: "not_configured" }, { status: 503 });
   }
 

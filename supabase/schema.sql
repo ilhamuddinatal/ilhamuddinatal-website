@@ -191,3 +191,27 @@ create policy "public read media bucket" on storage.objects for select using (bu
 create policy "admin write media bucket" on storage.objects for all
   using (bucket_id = 'media' and public.is_admin())
   with check (bucket_id = 'media' and public.is_admin());
+
+-- ---------- Fix (2026-12-15): contact insert + explicit grants ----------
+-- Same content as supabase/fix-policies.sql; run that file on existing
+-- projects. Idempotent.
+drop policy if exists "public insert contact messages" on public.contact_messages;
+create policy "public insert contact messages"
+  on public.contact_messages for insert
+  to anon, authenticated
+  with check (
+    char_length(name) between 1 and 120
+    and char_length(subject) between 1 and 200
+    and char_length(message) between 5 and 5000
+    and status = 'unread'
+  );
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.skills, public.projects, public.education,
+  public.certificates, public.services, public.categories, public.blog_posts,
+  public.media, public.website_settings to anon, authenticated;
+grant insert on public.contact_messages to anon, authenticated;
+grant select, insert, update, delete on public.admin_roles, public.profiles,
+  public.skills, public.projects, public.education, public.certificates,
+  public.services, public.categories, public.blog_posts, public.contact_messages,
+  public.media, public.website_settings, public.analytics to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;

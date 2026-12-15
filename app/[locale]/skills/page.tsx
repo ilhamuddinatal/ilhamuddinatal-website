@@ -4,6 +4,9 @@ import { pageMeta } from "@/lib/seo";
 import { PageShell, Reveal, SectionTitle } from "@/components/ui";
 import { SpotlightCard, TiltCard } from "@/components/effects";
 import { bi, currentlyLearning, profileTexts } from "@/lib/profile";
+import { getCmsSkills, pick } from "@/lib/cms";
+
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -15,10 +18,18 @@ export default async function Skills({ params }: { params: Promise<{ locale: str
   const locale = (isLocale(raw) ? raw : "en") as Locale;
   const t = getDict(locale);
   const L = (v: { en: string; ps: string }) => bi(locale, v);
-  const items = [
-    { icon: Code2, name: "Java", desc: t.skills.java },
-    { icon: Cpu, name: "C++", desc: t.skills.cpp },
-  ];
+  const cmsSkills = await getCmsSkills();
+  const fallbackDesc: Record<string, string> = { Java: t.skills.java, "C++": t.skills.cpp };
+  const items = cmsSkills.length > 0
+    ? cmsSkills.map((s, i) => ({
+        icon: i % 2 === 0 ? Code2 : Cpu,
+        name: s.name,
+        desc: pick(locale, s.description_en, s.description_ps) || fallbackDesc[s.name] || "",
+      }))
+    : [
+        { icon: Code2, name: "Java", desc: t.skills.java },
+        { icon: Cpu, name: "C++", desc: t.skills.cpp },
+      ];
   return (
     <PageShell title={t.skills.heading} intro={t.skills.intro}>
       <Reveal>

@@ -4,6 +4,9 @@ import { pageMeta } from "@/lib/seo";
 import { profile } from "@/lib/content";
 import { PageShell, Reveal } from "@/components/ui";
 import { ContactForm } from "@/components/contact-form";
+import { getCmsProfile } from "@/lib/cms";
+
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -14,11 +17,24 @@ export default async function Contact({ params }: { params: Promise<{ locale: st
   const { locale: raw } = await params;
   const locale = (isLocale(raw) ? raw : "en") as Locale;
   const t = getDict(locale);
+  const cms = await getCmsProfile();
+  const email = cms?.email || profile.email;
+  const whatsappDigits = (cms?.whatsapp || "").replace(/[^\d]/g, "");
   const cards = [
-    { icon: Mail, label: t.contact.email, value: profile.email, href: `mailto:${profile.email}` },
-    { icon: MessageCircle, label: t.contact.whatsapp, value: profile.whatsappDisplay, href: profile.whatsappUrl },
-    { icon: Github, label: t.contact.github, value: "github.com/ilhamuddinatal", href: profile.github },
-    // LinkedIn intentionally omitted until the owner provides a real URL.
+    { icon: Mail, label: t.contact.email, value: email, href: `mailto:${email}` },
+    {
+      icon: MessageCircle, label: t.contact.whatsapp,
+      value: cms?.whatsapp || profile.whatsappDisplay,
+      href: whatsappDigits ? `https://wa.me/${whatsappDigits}` : profile.whatsappUrl,
+    },
+    {
+      icon: Github, label: t.contact.github,
+      value: (cms?.github || profile.github).replace("https://", ""),
+      href: cms?.github || profile.github,
+    },
+    ...(cms?.linkedin
+      ? [{ icon: Github, label: "LinkedIn", value: cms.linkedin.replace("https://", ""), href: cms.linkedin }]
+      : []),
   ];
   return (
     <PageShell title={t.contact.heading} intro={t.contact.intro}>

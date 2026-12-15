@@ -10,6 +10,9 @@ import { Reveal, SectionTitle } from "@/components/ui";
 import { CodeWindow, Counter, FloatChip, Magnetic, Marquee, ParticleField, SpotlightCard, TiltCard, TypingText, ViewsCounter } from "@/components/effects";
 import { LanguageCard } from "@/components/learn-client";
 import { ambition, bi, mission, philosophy, plannedProjects, profileTexts } from "@/lib/profile";
+import { getCmsProfile, getCmsSkills, pick } from "@/lib/cms";
+
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -21,6 +24,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const locale = (isLocale(raw) ? raw : "en") as Locale;
   const t = getDict(locale);
   const rtl = locale === "ps";
+  // CMS (admin-editable) content with static fallback.
+  const [cms, cmsSkills] = await Promise.all([getCmsProfile(), getCmsSkills()]);
+  const heroName = (cms?.full_name || profile.name).toUpperCase();
+  const heroSlogan = pick(locale, cms?.slogan_en, cms?.slogan_ps) || t.slogan;
+  const heroIntro = pick(locale, cms?.intro_en, cms?.intro_ps) || t.intro;
+  const heroTitle = pick(locale, cms?.title_en, cms?.title_ps) || t.title;
+  const skillCount = cmsSkills.length > 0 ? cmsSkills.length : 2;
   const featuredLanguages = languages.slice(0, 6);
 
   return (
@@ -37,15 +47,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <Sparkles size={15} aria-hidden /> {t.home.badge}
             </p>
             <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.08] tracking-tight sm:text-7xl">
-              ILHAMUDDIN <span className="text-gradient">ATAL</span>
+              {heroName.split(" ").slice(0, -1).join(" ") || heroName} <span className="text-gradient">{heroName.split(" ").slice(-1)[0]}</span>
             </h1>
             <p className="mt-4 min-h-9 text-2xl font-bold text-accent sm:text-3xl" aria-label={t.title}>
               <TypingText words={t.roles} />
             </p>
-            <p className="mt-2 text-xl font-semibold text-white/90">“{t.slogan}”</p>
+            <p className="mt-2 text-xl font-semibold text-white/90">“{heroSlogan}”</p>
             <p className="mt-3 text-base font-extrabold tracking-wide text-accent">{bi(locale, mission)}</p>
             <p className="mt-1.5 max-w-xl text-sm font-semibold text-white/75">{bi(locale, philosophy)}</p>
-            <p className="mt-5 max-w-xl leading-relaxed text-soft">{t.intro}</p>
+            <p className="mt-5 max-w-xl leading-relaxed text-soft">{heroIntro}</p>
             <p className="mt-3 inline-block rounded-full bg-white/5 px-4 py-1.5 text-sm font-bold ring-1 ring-white/15">{bi(locale, ambition)}</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Magnetic>
@@ -66,7 +76,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {[
                 { icon: LanguagesIcon, value: languages.length, label: t.learn.languages },
                 { icon: BookOpen, value: totalLessons, label: t.learn.totalLessons },
-                { icon: Code2, value: 2, label: t.home.skillsPreview },
+                { icon: Code2, value: skillCount, label: t.home.skillsPreview },
               ].map((s) => (
                 <div key={s.label} className="glass card-shine rounded-2xl p-4 text-center">
                   <s.icon className="mx-auto text-accent" size={20} aria-hidden />
@@ -101,11 +111,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </div>
               <TiltCard>
                 <div className="glass glow relative overflow-hidden rounded-[2rem] p-3">
-                  <Image src={portraitDataUri} alt={profile.name} width={720} height={960} priority unoptimized
+                  <Image src={cms?.portrait_url || portraitDataUri} alt={cms?.full_name || profile.name} width={720} height={960} priority unoptimized
                     className="size-64 rounded-[1.6rem] object-cover object-top sm:size-72" />
                   <div className="px-3 py-4 text-center">
-                    <p className="font-extrabold tracking-wide">ILHAMUDDIN ATAL</p>
-                    <p className="text-sm text-accent">{t.title}</p>
+                    <p className="font-extrabold tracking-wide">{heroName}</p>
+                    <p className="text-sm text-accent">{heroTitle}</p>
                   </div>
                 </div>
               </TiltCard>
@@ -278,7 +288,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <Link href={`/${locale}/contact`} className="glow rounded-full bg-accent px-6 py-3 font-bold text-navy-950 transition hover:brightness-110">
                 {t.buttons.contact}
               </Link>
-              <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold ring-1 ring-white/25 transition hover:text-accent">
+              <a href={`mailto:${cms?.email || profile.email}`} className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold ring-1 ring-white/25 transition hover:text-accent">
                 <Mail size={16} aria-hidden /> {t.buttons.emailMe}
               </a>
             </div>
